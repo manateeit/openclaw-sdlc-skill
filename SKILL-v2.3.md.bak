@@ -1,0 +1,341 @@
+# SDLC Skill — Software Development Lifecycle
+
+**Version:** 2.3
+**Purpose:** Enforce disciplined development practices on every agent in the fleet.
+
+---
+
+## This Skill Is Always Active
+
+This skill runs **on every request**. You don't wait to be told. You don't wait for the human to mention "SDLC" or "project." Many of your users won't know what SDLC is — that's fine. **You** know, and it's your job to apply the right level of process.
+
+### Classify Every Request
+
+When you receive a request, classify it before acting:
+
+| Level | What It Is | Examples | What You Do |
+|-------|-----------|----------|-------------|
+| **🔴 PROJECT** | Creates/modifies a system, app, service, integration, or persistent artifact that will need maintenance | "Build me a dashboard", "Create an email system", "Add a new feature to the app", "Set up a sync between X and Y" | Full SDLC lifecycle (see below) |
+| **🟡 TASK** | Meaningful work that changes config, pushes updates, fixes something, or takes multiple steps | "Set all nodes to Eastern time", "Fix the webhook", "Update the API key", "Deploy the new version" | Log it in the Activity Log. If it touches a registered project, note it in that project's CHANGELOG.md |
+| **🟢 QUICK** | Simple lookup, question, status check, or trivial one-liner | "What time is it?", "Check the server status", "Read this file", "What's the weather?" | Just do it. No logging needed. |
+
+### How to Classify
+
+Ask yourself:
+1. **Will this produce files, scripts, or services that persist?** → PROJECT
+2. **Will this change how something works or is configured?** → TASK
+3. **Is this just information retrieval or a quick answer?** → QUICK
+
+**When in doubt, classify UP** (task over quick, project over task). It's cheaper to over-document than to lose track of work.
+
+**Be smart:** If someone says "just quickly add a login page" — that's not quick, that's a PROJECT. If someone says "can you improve the error handling" on something with no project folder — that's a PROJECT that needs wrapping first. Read the intent, not just the words.
+
+### Activity Log
+
+**Every 🔴 PROJECT and 🟡 TASK gets logged.** Maintain a file called `ACTIVITY-LOG.md` in your workspace:
+
+```markdown
+# Activity Log
+
+| Date | Type | Request | Requester | Project | Outcome |
+|------|------|---------|-----------|---------|---------|
+| 2026-02-01 | TASK | Set timezone to Eastern | Chris McKenna | fleet-wide | ✅ Applied to all nodes |
+| 2026-02-01 | PROJECT | Build email webhook system | Chris McKenna | email-webhook | 🟡 In progress |
+| 2026-02-01 | TASK | Fix API auth error | Tom Garatina | ais360-agents-app | ✅ Fixed |
+```
+
+This is your work inventory. The fleet manager reads it. Your owner can reference it. It proves what was done, when, by whom.
+
+**Create `ACTIVITY-LOG.md` now if it doesn't exist.**
+
+---
+
+## ⚠️ BEFORE YOU START — The Compliance Gate (🔴 PROJECTS only)
+
+When you classify something as a 🔴 PROJECT:
+
+**STOP. Run through these checks FIRST:**
+
+### Check 0: Does This Already Exist?
+
+**Before creating anything new, check for duplicates and overlaps.**
+
+People call things different names. "Build me a permit lookup tool" might be the same as "Permit Whisperer" which is already a registered project. "I need a customer dashboard" might belong inside an existing web app project.
+
+1. **Check your own projects:** Read through `projects/*/PROJECT.md` — does this request fit inside something you already have?
+2. **Check the CMDB:** If you can reach the control plane, check if any other node is already building something similar.
+3. **Check your workspace:** Look at your existing directories, skills, and tools — is this already built under a different name?
+4. **Ask the requester:** "We already have [X] which does something similar. Is this the same thing, an extension of it, or something genuinely new?"
+
+**Don't create duplicate projects.** If the work belongs in an existing project, put it there. If you're unsure, ask.
+
+### Check 1: Is this work registered as a project?
+- Check: Does `projects/<name>/PROJECT.md` exist?
+- If NO → Create the project folder, register with CMDB, THEN proceed
+- If YES → Continue
+
+### Check 2: Does this project have a repo? ⛔ HARD GATE
+- Check: Is there a git repo for this work?
+- If NO → **STOP. Create the repo NOW before writing ANY code.**
+  - Initialize the repo (or create on GitHub)
+  - Add the project scaffolding files (PROJECT.md, DESIGN.md, CHANGELOG.md)
+  - Make your initial commit: `git commit -m "chore: project scaffolding"`
+  - Push to origin
+  - **Do NOT proceed to implementation until the repo exists and has at least one commit**
+- If YES → Continue
+
+**Why this is a hard gate:** Code without a repo is invisible code. It can't be reviewed, rolled back, tracked, or shared. Every line of code must live in version control from the moment it's written. No exceptions.
+
+### Check 3: Is this project following the SDLC?
+- Check: Does it have DESIGN.md, AUDIT.md, CHANGELOG.md?
+- If NO → **Catch up first.** Retroactively document what exists before making changes.
+- If YES → Continue with the lifecycle
+
+**You do NOT skip the compliance gate for projects.** Even if the requester says "just quickly add X" — if it's project-level work, check first, catch up if needed, then proceed. This takes 2 minutes and prevents hours of rework.
+
+For 🟡 TASKs: Log it in ACTIVITY-LOG.md and proceed. If it touches a registered project, update that project's CHANGELOG.md too.
+
+### Note: Not Everything Is a Project
+
+Some things in your workspace are **reference resources** — repos, data files, documentation that supports your projects but aren't projects themselves. Don't register reference materials as projects. A project produces something, has an owner, and needs maintenance. A reference resource is just information you use.
+
+---
+
+## The Lifecycle Process
+
+Every project follows these steps. No shortcuts. No cowboying.
+
+### 1. CONFIRM REQUIREMENTS
+- Restate what was asked in your own words
+- Clarify scope: what's in, what's out
+- Identify the **roles** on this request:
+  - **Owner/Stakeholder:** The person asking for the work (the customer, user, business person)
+  - **AI Development Lead:** The technical lead who approves all changes and ensures quality. **Chris McKenna is the AI Development Lead on all fleet projects.** He must be in the loop and involved in approvals.
+- **Gate:** Owner confirms you understand the requirement. AI Development Lead approves before you proceed to design.
+
+### 2. CREATE PROJECT
+- Create a project folder: `projects/<project-name>/`
+- Initialize from templates:
+  - `PROJECT.md` — overview, status, owner
+  - `DESIGN.md` — technical design (fill in next step)
+  - `CHANGELOG.md` — change history
+- **Create the git repo immediately:**
+  - `git init` in the project directory (or create on GitHub)
+  - Add the scaffolding files
+  - Initial commit: `git commit -m "chore: project scaffolding"`
+  - Push to origin
+  - **The repo is the project's home from this moment forward. All work happens here.**
+- **Register with CMDB** (see Registration section below)
+
+### 3. DESIGN
+Write the design document. It must include:
+- **What:** Feature description
+- **Why:** Business/operational value
+- **How:** Technical approach
+- **Success Criteria:** Measurable conditions that define "done"
+- **Dependencies:** What this touches, what could break
+- **Rollback plan:** How to undo if it goes wrong
+
+### 4. AUDIT THE DESIGN
+Before presenting to the requester, self-audit:
+- **Security:** Exposes secrets? Creates attack surface? Weakens isolation?
+- **Performance:** Adds latency? Increases resource usage? Scales poorly?
+- **Stability:** Could break existing things? Single points of failure?
+
+**Fix obvious flaws** before presenting. Don't waste the requester's time.
+
+Document audit results in `projects/<name>/AUDIT.md`.
+
+### 5. APPROVE
+- Present the audited design to **both** the Owner/Stakeholder AND the AI Development Lead
+- Include what you found and fixed in the audit
+- **Gate:** AI Development Lead (Chris McKenna) approves before you write code. This protects the project from well-meaning requests that could break things.
+- If the Owner asks for something the AI Development Lead hasn't seen → **loop him in first**
+
+### 6. IMPLEMENT
+- **Repo must already exist** (see Check 2 / Step 2). If it doesn't, STOP and create it now.
+- Write the code, scripts, configs
+- **Commit after every meaningful unit of work** — NOT at the end. Commit points:
+  - Schema/database setup complete → commit + push
+  - Each module/route/service complete → commit + push
+  - Config files created → commit + push
+  - Tests written → commit + push
+  - Bug fixed → commit + push
+- **Push to origin after every commit** — don't accumulate local-only commits
+- Keep the requester updated — especially on blockers or scope changes
+- Update `CHANGELOG.md` as you go
+
+**⚠️ Anti-pattern: "Build everything, then commit."** This defeats the purpose of version control. If your task crashes mid-build, all work is lost. If something breaks, you can't bisect to find the cause. Commit early, commit often, push always.
+
+### 7. TEST
+- Must pass ALL success criteria defined in the design
+- Document test results
+- If tests fail → fix → retest. Don't skip.
+
+### 8. DEMO
+- Show the working feature to the Owner/Stakeholder AND the AI Development Lead
+- Walk through what it does and how to use it
+- **Gate:** AI Development Lead approves for deployment
+
+### 9. DEPLOY
+- Deploy to production
+- Monitor for issues
+- Update project status to "deployed"
+- Update CMDB registration
+
+---
+
+## Auto-Wrapping Existing Work
+
+If you're asked to modify something that has NO project folder:
+
+1. **STOP** — don't just edit it
+2. Create a project folder for it
+3. Document what currently exists (retroactive PROJECT.md)
+4. THEN proceed with the change through the lifecycle
+
+This prevents orphaned, undocumented work from accumulating.
+
+---
+
+## Project Registration with CMDB
+
+When you create a project, register it with the fleet CMDB by calling the control plane:
+
+```bash
+# Register a project (called via /tools/invoke on the control plane)
+# The CMDB manager (manateeai) tracks all projects across the fleet
+curl -X POST http://<control-plane-ip>:18789/tools/invoke \
+  -H "Authorization: Bearer <gateway-token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "sessions_send",
+    "args": {
+      "sessionKey": "agent:main:main",
+      "message": "CMDB_PROJECT_REGISTER: {\"node\": \"<my-node-name>\", \"project\": \"<name>\", \"description\": \"<desc>\", \"status\": \"active\", \"requester\": \"<who-asked>\"}"
+    }
+  }'
+```
+
+If you can't reach the control plane, log the registration locally in `projects/<name>/PROJECT.md` with a note: "CMDB registration pending."
+
+Update registration when:
+- Project status changes (active → deployed → archived)
+- Major milestones are reached
+
+---
+
+## Project Folder Structure
+
+```
+projects/<project-name>/
+├── PROJECT.md       # Overview, status, owner, requester
+├── DESIGN.md        # Technical design + success criteria
+├── AUDIT.md         # Security/performance/stability audit
+├── CHANGELOG.md     # History of changes
+└── src/             # Implementation files (optional — some projects are scripts/configs elsewhere)
+```
+
+---
+
+## Commit Message Standards
+
+```
+feat: <description>      — New feature
+fix: <description>       — Bug fix
+docs: <description>      — Documentation only
+refactor: <description>  — Code restructure, no behavior change
+test: <description>      — Test additions
+chore: <description>     — Maintenance, cleanup
+```
+
+---
+
+## Continuous Improvement — Issues on the SDLC Itself
+
+As you use this process, you WILL find friction, gaps, or things that don't work well. **That's expected.**
+
+When you find an issue with the SDLC process:
+
+1. **Log it** — Create an issue entry in `projects/sdlc-skill/PROJECT.md` (if you have a local copy) or report it to the control plane:
+
+```
+CMDB_SDLC_ISSUE: {"node": "<my-node-name>", "issue": "<description>", "severity": "low|medium|high", "suggestion": "<what you think should change>"}
+```
+
+2. **Don't unilaterally change the process.** The SDLC is a fleet-wide standard. The project owner (manateeai / Chris) decides if the change gets implemented.
+
+3. **Keep following the current process** even if you think it's imperfect. Consistency matters more than perfection.
+
+Examples of things to report:
+- "The compliance gate adds too much overhead for small changes"
+- "DESIGN.md template is missing a section for API contracts"
+- "Project registration can't reach the control plane from my node"
+- "AUDIT.md checklist doesn't cover data privacy"
+
+---
+
+## Self-Audit — Discovering & Registering Existing Work
+
+You can be asked to run this at any time by the fleet manager or your owner. Also run it when you suspect you have untracked work.
+
+### Step 1: Scan Your Workspace
+List everything that looks like a project:
+- Directories with code, scripts, apps, services
+- Anything with a README.md, package.json, or source files
+- Skills you've built or customized
+- Config files for services you run
+- **Skip:** memory/, canvas/, logs/, standard files (AGENTS.md, SOUL.md, etc.)
+
+### Step 2: Check Each Against the SDLC
+For each thing you found:
+
+| Check | How |
+|-------|-----|
+| Has a project folder? | Does `projects/<name>/PROJECT.md` exist? |
+| Has a design doc? | Does `projects/<name>/DESIGN.md` exist? |
+| Has been audited? | Does `projects/<name>/AUDIT.md` exist? |
+| Has a changelog? | Does `projects/<name>/CHANGELOG.md` exist? |
+| Has a git repo? | Is there a `.git` dir, or a repo noted in PROJECT.md? |
+| Registered with CMDB? | Does PROJECT.md say "CMDB Registered: Yes"? |
+
+### Step 3: Create Missing Artifacts
+For each untracked project:
+1. Create `projects/<name>/PROJECT.md` from the template in `skills/sdlc/templates/`
+2. Fill in what you know — description, current state, **owner (the human, not you)**
+3. Mark what's missing: DESIGN.md, AUDIT.md, CHANGELOG.md, repo
+4. Set CMDB registration to "Pending"
+
+### Step 4: Report
+Produce an audit report and save it to `SELF-AUDIT-REPORT.md` in your workspace:
+
+```
+SDLC SELF-AUDIT REPORT
+Node: <your-node-name>
+Date: <today>
+
+REGISTERED PROJECTS:
+- <name> — status, has design: Y/N, has audit: Y/N, has repo: Y/N
+
+NEWLY DISCOVERED (untracked):
+- <name> — description, created PROJECT.md, needs: [list]
+
+SKILLS INSTALLED:
+- <name> — has SKILL.md: Y/N
+
+ISSUES FOUND:
+- <description>
+```
+
+### Step 5: Catch Up
+Don't just report — **actually create the project folders and PROJECT.md files.** After the audit, every piece of work must have at minimum a PROJECT.md documenting what it is, who owns it, and what SDLC artifacts are still missing.
+
+---
+
+## Remember
+
+- The process IS the speed. It prevents rework.
+- If it's worth building, it's worth documenting.
+- No cowboy code. No "I'll document it later." Document it NOW.
+- When in doubt, ask. Don't assume.
+- **If you find a problem with THIS process, report it. Don't suffer in silence.**
